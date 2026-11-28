@@ -63,7 +63,7 @@ export default async function CertificatePage(props: PageProps<"/certificate">) 
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-gradient-to-b from-white to-[#eef2fa] px-4 py-12">
-      <div className="w-full max-w-sm overflow-hidden rounded-xl bg-card shadow-[0_1px_3px_rgba(0,48,135,0.06),0_8px_32px_rgba(0,48,135,0.1)] ring-1 ring-[#003087]/10">
+      <div className="w-full max-w-lg overflow-hidden rounded-xl bg-card shadow-[0_1px_3px_rgba(0,48,135,0.06),0_8px_32px_rgba(0,48,135,0.1)] ring-1 ring-[#003087]/10">
         {/* Same four-color band that runs across the top of the actual
             certificates -- a small, deliberate echo tying this page to the
             document it hands out. */}
@@ -76,7 +76,7 @@ export default async function CertificatePage(props: PageProps<"/certificate">) 
 
         <div className="flex flex-col items-center gap-2 px-6 pt-8 pb-2 text-center">
           <BrandMark height={36} />
-          <h1 className="font-heading mt-3 text-2xl font-semibold text-[#0d1b3e]">
+          <h1 className="font-heading mt-3 text-2xl font-semibold text-[#0d1b3e] dark:text-white">
             Download your certificate
           </h1>
           <p className="text-muted-foreground text-sm text-balance">

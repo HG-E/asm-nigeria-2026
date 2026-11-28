@@ -50,7 +50,7 @@ export function CertificateForm({
 
   return (
     <form method="POST" action="/certificate/download" className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#eef2fa] p-1 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#eef2fa] p-1 sm:grid-cols-4 dark:bg-white/10">
         {(["participation", "presentation", "workshop", "volunteer"] as const).map((t) => (
           <button
             key={t}
@@ -58,8 +58,8 @@ export function CertificateForm({
             onClick={() => setType(t)}
             className={
               type === t
-                ? "rounded-md bg-white px-3 py-2 text-sm font-medium text-[#003087] shadow-sm"
-                : "text-muted-foreground rounded-md px-3 py-2 text-sm font-medium"
+                ? "rounded-md bg-white px-2 py-2 text-center text-sm font-medium whitespace-nowrap text-[#003087] shadow-sm"
+                : "text-muted-foreground hover:text-foreground rounded-md px-2 py-2 text-center text-sm font-medium whitespace-nowrap dark:text-white/70"
             }
           >
             {LABELS[t]}
