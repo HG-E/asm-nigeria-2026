@@ -197,6 +197,14 @@ async function handlePresentation(
     }
   }
 
+  // The pause only ever exists to gate the co-author fee/verification path --
+  // the corresponding author already paid the abstract's own processing fee
+  // and was never part of what it's protecting, so they're never blocked by
+  // it. See coauthorDownloadsPaused's comment in lib/presentation-certificate.ts.
+  if (!chosen.isCorresponding && result.coauthorDownloadsPaused) {
+    redirect(`/certificate?type=presentation&error=paused`)
+  }
+
   // Corresponding authors are exempt (already paid the abstract's own
   // processing fee); every other co-author needs this separate, flat,
   // one-time fee verified before their own certificate is issued -- see

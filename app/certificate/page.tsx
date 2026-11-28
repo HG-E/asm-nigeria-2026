@@ -40,7 +40,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   fee_not_verified:
     "Your abstract processing fee hasn't been verified yet, so a presentation certificate isn't available. Contact the admin to resolve this.",
   paused:
-    "Certificate of Presentation downloads are temporarily paused while we finalize some changes. Please check back soon.",
+    "Certificate of Presentation downloads for co-authors are temporarily paused while we finalize the co-author fee verification. Corresponding authors are unaffected. Please check back soon.",
 }
 
 export default async function CertificatePage(props: PageProps<"/certificate">) {

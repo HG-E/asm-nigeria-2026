@@ -77,6 +77,15 @@ export type PresentationEligibility =
        * dedupe comment below for why this can be more than one.
        */
       candidates: PresentationAuthorCandidate[]
+      /**
+       * True while the pause is in effect (and no valid preview token was
+       * given). The pause only ever applies to non-corresponding authors --
+       * corresponding authors already paid the abstract's own processing fee
+       * and were never part of what this pause is gating -- so the caller is
+       * the one that decides whether this applies, once it knows which
+       * candidate was actually chosen (see handlePresentation).
+       */
+      coauthorDownloadsPaused: boolean
     }
 
 /**
@@ -107,16 +116,15 @@ export async function lookupPresentationEligibility(
     Boolean(process.env.PRESENTATION_CERTIFICATE_PREVIEW_TOKEN) &&
     previewToken === process.env.PRESENTATION_CERTIFICATE_PREVIEW_TOKEN
 
-  if (!conference?.presentation_certificates_open && !hasValidPreview) {
-    return { ok: false, error: "paused" }
-  }
-  // Guards the conference.id use below -- only reachable via the preview
-  // bypass with no active conference configured at all, which shouldn't
-  // happen in practice but would otherwise make every downstream lookup
-  // meaningless.
   if (!conference) {
     return { ok: false, error: "not_found" }
   }
+  // Deliberately NOT a blanket early return -- the pause only ever needs to
+  // block non-corresponding authors (see coauthorDownloadsPaused above), and
+  // at this point the lookup hasn't even identified which candidate this
+  // request is for yet. Computed here and handed back for the caller to
+  // apply once a specific candidate is chosen.
+  const coauthorDownloadsPaused = !conference.presentation_certificates_open && !hasValidPreview
 
   const { data: submission } = await admin
     .from("submissions")
@@ -210,6 +218,7 @@ export async function lookupPresentationEligibility(
     abstractTitle: toPlain(submission.title),
     presentationType,
     candidates,
+    coauthorDownloadsPaused,
   }
 }
 
