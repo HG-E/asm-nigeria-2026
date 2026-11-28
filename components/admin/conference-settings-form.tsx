@@ -376,6 +376,27 @@ export function ConferenceSettingsForm({
               </FormItem>
             )}
           />
+          <FormField
+            control={form.control}
+            name="presentationCertificatesOpen"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center gap-2 space-y-0">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel className="font-normal">Certificate of Presentation downloads open for co-authors</FormLabel>
+                  <FormDescription>
+                    Only gates co-authors paying the co-author certificate fee. The corresponding author can
+                    always download their own Certificate of Presentation, on or off.
+                  </FormDescription>
+                </div>
+              </FormItem>
+            )}
+          />
         </div>
 
         <Separator />

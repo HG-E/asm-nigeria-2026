@@ -22,5 +22,6 @@ export const conferenceSettingsSchema = z.object({
   paymentAccountDetails: z.string().trim().optional().or(z.literal("")),
   presentationUploadFormUrl: z.url("Enter a valid URL").optional().or(z.literal("")),
   presentationTrackingCsvUrl: z.url("Enter a valid URL").optional().or(z.literal("")),
+  presentationCertificatesOpen: z.boolean(),
 })
 export type ConferenceSettingsInput = z.infer<typeof conferenceSettingsSchema>

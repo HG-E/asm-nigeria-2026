@@ -47,6 +47,7 @@ export async function updateConferenceAction(
       payment_account_details: data.paymentAccountDetails || null,
       presentation_upload_form_url: data.presentationUploadFormUrl || null,
       presentation_tracking_csv_url: data.presentationTrackingCsvUrl || null,
+      presentation_certificates_open: data.presentationCertificatesOpen,
     })
     .eq("id", id)
 

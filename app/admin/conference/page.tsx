@@ -57,6 +57,7 @@ export default async function AdminConferencePage() {
               paymentAccountDetails: conference.payment_account_details ?? "",
               presentationUploadFormUrl: conference.presentation_upload_form_url ?? "",
               presentationTrackingCsvUrl: conference.presentation_tracking_csv_url ?? "",
+              presentationCertificatesOpen: conference.presentation_certificates_open,
             }}
             onSave={updateConferenceAction.bind(null, conference.id)}
           />
