@@ -48,7 +48,13 @@ function htmlToPlainText(html: string): string {
     .trim()
 }
 
-export async function sendMail(options: { to: string; subject: string; html: string; text?: string }) {
+export async function sendMail(options: {
+  to: string
+  subject: string
+  html: string
+  text?: string
+  attachments?: { filename: string; content: Uint8Array | Buffer; contentType?: string }[]
+}) {
   if (TEST_RECIPIENT_PATTERN.test(options.to)) {
     console.log(`[sendMail] Skipping send to test-pattern address: ${options.to} (${options.subject})`)
     return
@@ -64,5 +70,10 @@ export async function sendMail(options: { to: string; subject: string; html: str
     subject: options.subject,
     html: options.html,
     text: options.text ?? htmlToPlainText(options.html),
+    attachments: options.attachments?.map((a) => ({
+      filename: a.filename,
+      content: Buffer.isBuffer(a.content) ? a.content : Buffer.from(a.content),
+      contentType: a.contentType,
+    })),
   })
 }

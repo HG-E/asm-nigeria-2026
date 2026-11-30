@@ -5,7 +5,9 @@ import { after } from "next/server"
 
 import { requireRegistrationAccess, requireRole } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
+import { generatePaymentReceipt } from "@/lib/receipt"
 import { registrationConfirmationHtml, registrationRejectedHtml, registrationVerifiedHtml } from "@/lib/registration-email"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
 export type RegistrationActionResult = { error: string } | { success: true }
@@ -16,7 +18,9 @@ export async function verifyRegistrationAction(registrationId: string): Promise<
 
   const { data: registration } = await supabase
     .from("conference_registrations")
-    .select("id, full_name, email, reference_number, payment_status")
+    .select(
+      "id, full_name, email, phone, institution, participant_category, registration_period, amount_expected, reference_number, payment_status"
+    )
     .eq("id", registrationId)
     .single()
 
@@ -24,12 +28,13 @@ export async function verifyRegistrationAction(registrationId: string): Promise<
     return { error: "Registration not found or already verified." }
   }
 
+  const verifiedAt = new Date()
   const { error } = await supabase
     .from("conference_registrations")
     .update({
       payment_status: "verified",
       payment_verified_by: session.authUserId,
-      payment_verified_at: new Date().toISOString(),
+      payment_verified_at: verifiedAt.toISOString(),
       payment_rejection_reason: null,
       attended: true,
     })
@@ -47,16 +52,52 @@ export async function verifyRegistrationAction(registrationId: string): Promise<
     entity_id: registrationId,
   })
 
+  // "Free" registrations (Committee Member, Volunteer) have nothing to issue
+  // a payment receipt for -- same exclusion as /receipt/download.
+  const hasReceipt = registration.amount_expected.trim() !== "Free"
+
   after(async () => {
     try {
+      const pdfBytes = hasReceipt
+        ? await generatePaymentReceipt({
+            fullName: registration.full_name,
+            email: registration.email,
+            phone: registration.phone,
+            institution: registration.institution,
+            participantCategory: registration.participant_category,
+            registrationPeriod: registration.registration_period,
+            amountExpected: registration.amount_expected,
+            referenceNumber: registration.reference_number ?? "",
+            issuedAt: verifiedAt,
+          })
+        : null
+
       await sendMail({
         to: registration.email,
         subject: `Registration confirmed — ${registration.reference_number}`,
         html: registrationVerifiedHtml({
           fullName: registration.full_name,
           referenceNumber: registration.reference_number ?? "",
+          hasReceipt,
         }),
+        attachments: pdfBytes
+          ? [
+              {
+                filename: `ASM-Nigeria-2026-Payment-Receipt-${registration.reference_number}.pdf`,
+                content: pdfBytes,
+                contentType: "application/pdf",
+              },
+            ]
+          : undefined,
       })
+
+      if (hasReceipt) {
+        await createAdminClient().from("audit_logs").insert({
+          action: "registration_receipt_emailed",
+          entity_type: "conference_registration",
+          entity_id: registrationId,
+        })
+      }
     } catch {
       // best-effort
     }
@@ -137,6 +178,7 @@ export async function convertToCommitteeMemberAction(
         html: registrationVerifiedHtml({
           fullName: registration.full_name,
           referenceNumber: registration.reference_number ?? "",
+          hasReceipt: false,
         }),
       })
     } catch {

@@ -22,13 +22,19 @@ export function registrationConfirmationHtml(params: {
   `
 }
 
-export function registrationVerifiedHtml(params: { fullName: string; referenceNumber: string }) {
+export function registrationVerifiedHtml(params: { fullName: string; referenceNumber: string; hasReceipt: boolean }) {
   const firstName = params.fullName.trim().split(/\s+/)[0] || params.fullName
+  const receiptNote = params.hasReceipt
+    ? `<p>Your official payment receipt is attached to this email. You can also download it anytime from
+    <a href="https://www.asmnigeriaconference.com.ng/receipt">https://www.asmnigeriaconference.com.ng/receipt</a>
+    using your reference number and the email you registered with.</p>`
+    : ""
   return `
     <h2>Registration confirmed</h2>
     <p>Hi ${escapeHtml(firstName)},</p>
     <p>Your payment has been verified and your registration for ASM Nigeria 2026 is confirmed.</p>
     <p><strong>Reference number:</strong> ${escapeHtml(params.referenceNumber)}</p>
+    ${receiptNote}
     <p>We look forward to seeing you at the conference. Further details will follow from the
     admin closer to the date.</p>
     <p>— ASM Nigeria 2026 Finance &amp; Budget Committee and Admin</p>
