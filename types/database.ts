@@ -334,6 +334,71 @@ export type Database = {
           },
         ]
       }
+      conference_feedback: {
+        Row: {
+          id: string
+          conference_id: string
+          heard_about: string
+          participation_mode: string
+          category: string
+          overall_rating: number
+          scientific_quality_rating: number
+          theme_relevance: string
+          organisation_rating: number
+          valuable_aspects: string[]
+          networking_opportunity: string
+          recommend_score: number
+          membership_intent: string
+          did_well: string | null
+          improvement_suggestion: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          conference_id: string
+          heard_about: string
+          participation_mode: string
+          category: string
+          overall_rating: number
+          scientific_quality_rating: number
+          theme_relevance: string
+          organisation_rating: number
+          valuable_aspects?: string[]
+          networking_opportunity: string
+          recommend_score: number
+          membership_intent: string
+          did_well?: string | null
+          improvement_suggestion?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          conference_id?: string
+          heard_about?: string
+          participation_mode?: string
+          category?: string
+          overall_rating?: number
+          scientific_quality_rating?: number
+          theme_relevance?: string
+          organisation_rating?: number
+          valuable_aspects?: string[]
+          networking_opportunity?: string
+          recommend_score?: number
+          membership_intent?: string
+          did_well?: string | null
+          improvement_suggestion?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_feedback_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviewer_profiles: {
         Row: {
           id: string

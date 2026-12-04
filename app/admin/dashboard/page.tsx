@@ -244,6 +244,7 @@ export default async function AdminDashboardPage() {
           ["Manage Committee", "/admin/committee", "Add scientific committee members."],
           ["Manage Subthemes", "/admin/subthemes", "Edit conference subthemes."],
           ["Conference Settings", "/admin/conference", "Dates, deadlines, word limit, file rules."],
+          ["Conference Feedback", "/admin/feedback", "Participant feedback, NPS, and open responses."],
         ].map(([title, href, desc]) => (
           <Link key={href} href={href}>
             <Card className="h-full transition-colors hover:bg-muted/50">

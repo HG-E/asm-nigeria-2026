@@ -2016,6 +2016,7 @@ export function LandingPage() {
                     <li><Link href="/register-workshop">Register for Workshop</Link></li>
                     <li><a href="#payment">Payment</a></li>
                     <li><a href="#accommodation">Accommodation</a></li>
+                    <li><Link href="/feedback">Share Feedback</Link></li>
                   </ul>
                 </div>
                 <div className="footer-col">
