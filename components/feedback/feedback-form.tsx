@@ -9,6 +9,7 @@ import { submitFeedbackAction } from "@/app/feedback/actions"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -52,12 +53,14 @@ function RatingScale({
     // every piece in one flex-nowrap, horizontally scrollable row means the
     // labels move together with their button no matter how narrow the
     // screen is, instead of wrapping onto a line of their own.
-    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+    <div role="group" aria-label={`${minLabel} to ${maxLabel}`} className="flex items-center gap-2 overflow-x-auto pb-1">
       <span className="text-muted-foreground shrink-0 text-xs">{minLabel}</span>
       {options.map((n) => (
         <button
           key={n}
           type="button"
+          aria-pressed={value === n}
+          aria-label={n === min ? `${n} (${minLabel})` : n === max ? `${n} (${maxLabel})` : String(n)}
           onClick={() => onChange(n)}
           className={
             value === n
@@ -79,7 +82,7 @@ export function FeedbackForm() {
 
   const form = useForm<FeedbackInput>({
     resolver: zodResolver(feedbackSchema),
-    defaultValues: { valuableAspects: [], didWell: "", improvementSuggestion: "" },
+    defaultValues: { valuableAspects: [], didWell: "", improvementSuggestion: "", company: "" },
   })
 
   async function onSubmit(values: FeedbackInput) {
@@ -389,6 +392,20 @@ export function FeedbackForm() {
             )}
           />
         </div>
+
+        {/* Honeypot -- hidden from real visitors */}
+        <FormField
+          control={form.control}
+          name="company"
+          render={({ field }) => (
+            <FormItem className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <FormLabel>Company</FormLabel>
+              <FormControl>
+                <Input tabIndex={-1} autoComplete="off" {...field} />
+              </FormControl>
+            </FormItem>
+          )}
+        />
 
         <Button
           type="submit"

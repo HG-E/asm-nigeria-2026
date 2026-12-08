@@ -351,6 +351,7 @@ export type Database = {
           membership_intent: string
           did_well: string | null
           improvement_suggestion: string | null
+          ip_address: string | null
           created_at: string
         }
         Insert: {
@@ -369,6 +370,7 @@ export type Database = {
           membership_intent: string
           did_well?: string | null
           improvement_suggestion?: string | null
+          ip_address?: string | null
           created_at?: string
         }
         Update: {
@@ -387,6 +389,7 @@ export type Database = {
           membership_intent?: string
           did_well?: string | null
           improvement_suggestion?: string | null
+          ip_address?: string | null
           created_at?: string
         }
         Relationships: [

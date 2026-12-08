@@ -1,5 +1,6 @@
 "use server"
 
+import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { getActiveConference } from "@/lib/conference"
@@ -7,6 +8,20 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { feedbackSchema, type FeedbackInput } from "@/lib/validations/feedback"
 
 export type FeedbackActionResult = { error: string } | { success: true }
+
+const IP_WINDOW_MS = 60 * 60 * 1000 // 1 hour
+// Lower than conference_registrations' 5/hour -- a real person only ever
+// has one legitimate reason to submit this form once, so this exists purely
+// to blunt scripted/repeat submissions skewing the NPS and averages, not to
+// accommodate retries the way a payment-receipt upload does.
+const IP_MAX_SUBMISSIONS = 3
+
+async function getClientIp(): Promise<string | null> {
+  const headerList = await headers()
+  const forwardedFor = headerList.get("x-forwarded-for")
+  if (forwardedFor) return forwardedFor.split(",")[0]?.trim() || null
+  return headerList.get("x-real-ip")
+}
 
 // No-login, anonymous submission -- same shape as conference_registrations:
 // the write goes through the service-role admin client, so there's no
@@ -18,12 +33,30 @@ export async function submitFeedbackAction(input: FeedbackInput): Promise<Feedba
   }
   const data = parsed.data
 
+  // Honeypot tripped -- pretend success, no DB work.
+  if (data.company) {
+    redirect("/feedback?submitted=1")
+  }
+
   const conference = await getActiveConference()
   if (!conference) {
     return { error: "No active conference is configured. Please try again later." }
   }
 
   const admin = createAdminClient()
+  const ip = await getClientIp()
+
+  if (ip) {
+    const { count } = await admin
+      .from("conference_feedback")
+      .select("id", { count: "exact", head: true })
+      .eq("ip_address", ip)
+      .gte("created_at", new Date(Date.now() - IP_WINDOW_MS).toISOString())
+    if ((count ?? 0) >= IP_MAX_SUBMISSIONS) {
+      return { error: "Too many submissions from this connection recently. Please try again later." }
+    }
+  }
+
   const { error } = await admin.from("conference_feedback").insert({
     conference_id: conference.id,
     heard_about: data.heardAbout,
@@ -39,6 +72,7 @@ export async function submitFeedbackAction(input: FeedbackInput): Promise<Feedba
     membership_intent: data.membershipIntent,
     did_well: data.didWell || null,
     improvement_suggestion: data.improvementSuggestion || null,
+    ip_address: ip,
   })
 
   if (error) {
