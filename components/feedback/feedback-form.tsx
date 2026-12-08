@@ -43,27 +43,32 @@ function RatingScale({
 }) {
   const options = Array.from({ length: max - min + 1 }, (_, i) => min + i)
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
-        {options.map((n) => (
-          <button
-            key={n}
-            type="button"
-            onClick={() => onChange(n)}
-            className={
-              value === n
-                ? "flex h-10 w-10 items-center justify-center rounded-md bg-[#003087] text-sm font-semibold text-white"
-                : "flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium text-[#0d1b3e] hover:bg-muted"
-            }
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <div className="text-muted-foreground flex justify-between text-xs">
-        <span>{minLabel}</span>
-        <span>{maxLabel}</span>
-      </div>
+    // minLabel/maxLabel sit in the SAME row as the buttons, directly next to
+    // the first/last one, rather than a separate row aligned by the
+    // container's edges. On a narrow screen (where 11 buttons for a 0-10
+    // scale don't fit on one line) a separate label row kept sitting under
+    // whichever button happened to wrap to the last line -- not the actual
+    // min/max button -- which is exactly the misalignment reported. Keeping
+    // every piece in one flex-nowrap, horizontally scrollable row means the
+    // labels move together with their button no matter how narrow the
+    // screen is, instead of wrapping onto a line of their own.
+    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <span className="text-muted-foreground shrink-0 text-xs">{minLabel}</span>
+      {options.map((n) => (
+        <button
+          key={n}
+          type="button"
+          onClick={() => onChange(n)}
+          className={
+            value === n
+              ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#003087] text-sm font-semibold text-white"
+              : "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border text-sm font-medium text-[#0d1b3e] hover:bg-muted"
+          }
+        >
+          {n}
+        </button>
+      ))}
+      <span className="text-muted-foreground shrink-0 text-xs">{maxLabel}</span>
     </div>
   )
 }
