@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import type { Control, FieldValues, Path } from "react-hook-form"
 import { useForm } from "react-hook-form"
 
 import { submitFeedbackAction } from "@/app/feedback/actions"
@@ -23,6 +24,52 @@ import {
   feedbackSchema,
   type FeedbackInput,
 } from "@/lib/validations/feedback"
+
+// Every interactive control below gets its colors spelled out explicitly
+// (bg-white, text-[#0d1b3e], border-[#003087]/20 ...) rather than left on
+// the shared ui components' defaults. Those defaults resolve through this
+// site's dark-theme CSS variables when a visitor's OS is in dark mode --
+// fine for the admin/dashboard, but this is a public, branded form (same
+// reasoning as /receipt and /certificate), and it needs to look the same,
+// legible way for everyone regardless of their system setting.
+// The dark: bg-input/30 on these shared components' base classes isn't
+// something an unprefixed bg-white override beats (different variant), so
+// it's overridden explicitly too -- otherwise a visitor in OS dark mode
+// still gets a dim, washed-out field here despite the rest of the page
+// around it being deliberately light.
+const FIELD_BASE =
+  "border-[#003087]/20 bg-white text-[#0d1b3e] placeholder:text-[#5b6472] focus-visible:border-[#003087] focus-visible:ring-[#003087]/20 dark:bg-white dark:text-[#0d1b3e] dark:border-[#003087]/20"
+
+const ACCENT = {
+  red: { bar: "bg-[#cc2229]", chip: "bg-[#fdf1f1] text-[#9e1a1f]" },
+  blue: { bar: "bg-[#003087]", chip: "bg-[#eef2fa] text-[#003087]" },
+  gold: { bar: "bg-[#b9790a]", chip: "bg-[#fffaf0] text-[#8a5a00]" },
+} as const
+
+function SectionCard({
+  accent,
+  letter,
+  title,
+  children,
+}: {
+  accent: keyof typeof ACCENT
+  letter: string
+  title: string
+  children: React.ReactNode
+}) {
+  const colors = ACCENT[accent]
+  return (
+    <div className="overflow-hidden rounded-xl border border-[#003087]/10 bg-white shadow-sm">
+      <div className={`flex items-center gap-3 px-5 py-4 ${colors.chip}`}>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${colors.bar}`}>
+          {letter}
+        </span>
+        <h2 className="font-heading text-base font-semibold">{title}</h2>
+      </div>
+      <div className="space-y-7 px-5 py-6 sm:px-6">{children}</div>
+    </div>
+  )
+}
 
 // A row of selectable numbered buttons, the same shape a "Linear scale"
 // question takes on a real Google Form -- built once here and reused for
@@ -53,8 +100,12 @@ function RatingScale({
     // every piece in one flex-nowrap, horizontally scrollable row means the
     // labels move together with their button no matter how narrow the
     // screen is, instead of wrapping onto a line of their own.
-    <div role="group" aria-label={`${minLabel} to ${maxLabel}`} className="flex items-center gap-2 overflow-x-auto pb-1">
-      <span className="text-muted-foreground shrink-0 text-xs">{minLabel}</span>
+    <div
+      role="group"
+      aria-label={`${minLabel} to ${maxLabel}`}
+      className="flex items-center gap-2 overflow-x-auto rounded-lg bg-[#f7f9fc] px-3 py-3"
+    >
+      <span className="shrink-0 text-xs font-medium text-[#5b6472]">{minLabel}</span>
       {options.map((n) => (
         <button
           key={n}
@@ -64,15 +115,54 @@ function RatingScale({
           onClick={() => onChange(n)}
           className={
             value === n
-              ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#003087] text-sm font-semibold text-white"
-              : "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border text-sm font-medium text-[#0d1b3e] hover:bg-muted"
+              ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#003087] text-sm font-semibold text-white shadow-[0_2px_8px_rgba(0,48,135,0.35)]"
+              : "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#003087]/15 bg-white text-sm font-medium text-[#0d1b3e] transition-colors hover:border-[#003087]/40 hover:bg-[#eef2fa]"
           }
         >
           {n}
         </button>
       ))}
-      <span className="text-muted-foreground shrink-0 text-xs">{maxLabel}</span>
+      <span className="shrink-0 text-xs font-medium text-[#5b6472]">{maxLabel}</span>
     </div>
+  )
+}
+
+function FieldSelect<T extends FieldValues>({
+  control,
+  name,
+  label,
+  options,
+}: {
+  control: Control<T>
+  name: Path<T>
+  label: React.ReactNode
+  options: readonly string[]
+}) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel className="font-medium text-[#0d1b3e]">{label}</FormLabel>
+          <Select value={field.value} onValueChange={field.onChange}>
+            <FormControl>
+              <SelectTrigger className={`w-full ${FIELD_BASE}`}>
+                <SelectValue placeholder="Select an option" />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent className="border border-[#003087]/10 bg-white text-[#0d1b3e]">
+              {options.map((o) => (
+                <SelectItem key={o} value={o} className="focus:bg-[#eef2fa] focus:text-[#003087]">
+                  {o}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
   )
 }
 
@@ -97,97 +187,28 @@ export function FeedbackForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {error && <p className="text-destructive text-sm">{error}</p>}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        {error && (
+          <p className="rounded-lg border border-[#cc2229]/30 bg-[#fdf1f1] px-4 py-3 text-sm text-[#9e1a1f]">
+            {error}
+          </p>
+        )}
 
-        <div className="space-y-6">
-          <h2 className="font-heading text-lg font-semibold text-[#0d1b3e]">Section A: Participant Information</h2>
+        <SectionCard accent="red" letter="A" title="Participant Information">
+          <FieldSelect control={form.control} name="heardAbout" options={HEARD_ABOUT_OPTIONS} label="1. How did you hear about the conference?" />
+          <FieldSelect control={form.control} name="participationMode" options={PARTICIPATION_MODE_OPTIONS} label="2. How did you participate in the conference?" />
+          <FieldSelect control={form.control} name="category" options={CATEGORY_OPTIONS} label="3. Which category best describes you?" />
+        </SectionCard>
 
-          <FormField
-            control={form.control}
-            name="heardAbout"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>1. How did you hear about the conference?</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select an option" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {HEARD_ABOUT_OPTIONS.map((o) => (
-                      <SelectItem key={o} value={o}>
-                        {o}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="participationMode"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>2. How did you participate in the conference?</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select an option" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {PARTICIPATION_MODE_OPTIONS.map((o) => (
-                      <SelectItem key={o} value={o}>
-                        {o}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="category"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>3. Which category best describes you?</FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select an option" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {CATEGORY_OPTIONS.map((o) => (
-                      <SelectItem key={o} value={o}>
-                        {o}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="space-y-6">
-          <h2 className="font-heading text-lg font-semibold text-[#0d1b3e]">Section B: Conference Experience</h2>
-
+        <SectionCard accent="blue" letter="B" title="Conference Experience">
           <FormField
             control={form.control}
             name="overallRating"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>4. Overall, how would you rate your experience at the ASM Nigeria Maiden Conference 2026?</FormLabel>
+                <FormLabel className="font-medium text-[#0d1b3e]">
+                  4. Overall, how would you rate your experience at the ASM Nigeria Maiden Conference 2026?
+                </FormLabel>
                 <FormControl>
                   <RatingScale min={1} max={5} value={field.value} onChange={field.onChange} minLabel="Poor" maxLabel="Excellent" />
                 </FormControl>
@@ -201,7 +222,9 @@ export function FeedbackForm() {
             name="scientificQualityRating"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>5. How would you rate the scientific quality and relevance of the presentations and discussions?</FormLabel>
+                <FormLabel className="font-medium text-[#0d1b3e]">
+                  5. How would you rate the scientific quality and relevance of the presentations and discussions?
+                </FormLabel>
                 <FormControl>
                   <RatingScale min={1} max={5} value={field.value} onChange={field.onChange} minLabel="Poor" maxLabel="Excellent" />
                 </FormControl>
@@ -210,32 +233,13 @@ export function FeedbackForm() {
             )}
           />
 
-          <FormField
+          <FieldSelect
             control={form.control}
             name="themeRelevance"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  6. How relevant was the conference theme, &ldquo;One Health in Action,&rdquo; to your professional or
-                  academic interests?
-                </FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select an option" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {THEME_RELEVANCE_OPTIONS.map((o) => (
-                      <SelectItem key={o} value={o}>
-                        {o}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
+            options={THEME_RELEVANCE_OPTIONS}
+            label={
+              <>6. How relevant was the conference theme, &ldquo;One Health in Action,&rdquo; to your professional or academic interests?</>
+            }
           />
 
           <FormField
@@ -243,7 +247,7 @@ export function FeedbackForm() {
             name="organisationRating"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>7. How would you rate the organisation of the conference?</FormLabel>
+                <FormLabel className="font-medium text-[#0d1b3e]">7. How would you rate the organisation of the conference?</FormLabel>
                 <FormControl>
                   <RatingScale min={1} max={5} value={field.value} onChange={field.onChange} minLabel="Poor" maxLabel="Excellent" />
                 </FormControl>
@@ -257,14 +261,20 @@ export function FeedbackForm() {
             name="valuableAspects"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>8. Which aspect of the conference did you find most valuable? (select all that apply)</FormLabel>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <FormLabel className="font-medium text-[#0d1b3e]">
+                  8. Which aspect of the conference did you find most valuable? (select all that apply)
+                </FormLabel>
+                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                   {VALUABLE_ASPECT_OPTIONS.map((o) => {
                     const checked = (field.value ?? []).includes(o)
                     return (
-                      <label key={o} className="flex items-start gap-2 text-sm">
+                      <label
+                        key={o}
+                        className={`flex cursor-pointer items-start gap-2 rounded-lg px-2 py-2 text-sm text-[#0d1b3e] transition-colors hover:bg-[#eef2fa] ${checked ? "bg-[#eef2fa]" : ""}`}
+                      >
                         <Checkbox
                           checked={checked}
+                          className="mt-0.5 border-[#003087]/30 bg-white data-checked:border-[#003087] data-checked:bg-[#003087] dark:bg-white"
                           onCheckedChange={(c) => {
                             const current = field.value ?? []
                             field.onChange(c ? [...current, o] : current.filter((v) => v !== o))
@@ -280,44 +290,21 @@ export function FeedbackForm() {
             )}
           />
 
-          <FormField
+          <FieldSelect
             control={form.control}
             name="networkingOpportunity"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  9. Did the conference provide opportunities for meaningful networking, collaboration or professional
-                  development?
-                </FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select an option" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {NETWORKING_OPPORTUNITY_OPTIONS.map((o) => (
-                      <SelectItem key={o} value={o}>
-                        {o}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
+            options={NETWORKING_OPPORTUNITY_OPTIONS}
+            label="9. Did the conference provide opportunities for meaningful networking, collaboration or professional development?"
           />
-        </div>
+        </SectionCard>
 
-        <div className="space-y-6">
-          <h2 className="font-heading text-lg font-semibold text-[#0d1b3e]">Section C: Impact and Future Engagement</h2>
-
+        <SectionCard accent="gold" letter="C" title="Impact and Future Engagement">
           <FormField
             control={form.control}
             name="recommendScore"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
+                <FormLabel className="font-medium text-[#0d1b3e]">
                   10. How likely are you to recommend future ASM Nigeria scientific conferences to colleagues and
                   professional networks?
                 </FormLabel>
@@ -336,32 +323,11 @@ export function FeedbackForm() {
             )}
           />
 
-          <FormField
+          <FieldSelect
             control={form.control}
             name="membershipIntent"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  11. Are you willing to join or renew your membership with the American Society for Microbiology (ASM)
-                  for the 2026/2027 membership year?
-                </FormLabel>
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select an option" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {MEMBERSHIP_INTENT_OPTIONS.map((o) => (
-                      <SelectItem key={o} value={o}>
-                        {o}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
+            options={MEMBERSHIP_INTENT_OPTIONS}
+            label="11. Are you willing to join or renew your membership with the American Society for Microbiology (ASM) for the 2026/2027 membership year?"
           />
 
           <FormField
@@ -369,9 +335,9 @@ export function FeedbackForm() {
             name="didWell"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>12. What is one thing we did particularly well?</FormLabel>
+                <FormLabel className="font-medium text-[#0d1b3e]">12. What is one thing we did particularly well?</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} {...field} />
+                  <Textarea rows={3} className={FIELD_BASE} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -383,15 +349,17 @@ export function FeedbackForm() {
             name="improvementSuggestion"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>13. What is one improvement you would recommend for future ASM Nigeria conferences?</FormLabel>
+                <FormLabel className="font-medium text-[#0d1b3e]">
+                  13. What is one improvement you would recommend for future ASM Nigeria conferences?
+                </FormLabel>
                 <FormControl>
-                  <Textarea rows={3} {...field} />
+                  <Textarea rows={3} className={FIELD_BASE} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-        </div>
+        </SectionCard>
 
         {/* Honeypot -- hidden from real visitors */}
         <FormField
@@ -410,7 +378,7 @@ export function FeedbackForm() {
         <Button
           type="submit"
           disabled={isPending}
-          className="w-full bg-[#003087] text-white hover:bg-[#001f5b]"
+          className="w-full bg-[#003087] text-white shadow-[0_4px_16px_rgba(0,48,135,0.28)] hover:bg-[#001f5b]"
         >
           {isPending ? "Submitting..." : "Submit feedback"}
         </Button>
