@@ -19,6 +19,11 @@ const BANNER_DISMISS_KEY = "asm-2026-urgency-banner-dismissed-aug22"
 const FINAL_BANNER_DISMISS_KEY = "asm-2026-urgency-banner-dismissed-nov9"
 const SECRETARIAT_EMAIL = "asmnigeriaonehealth@gmail.com"
 const CONFERENCE_DATE = new Date("2026-11-22T09:00:00+01:00").getTime()
+// Once past this, the hero and ticker switch from "come register" to
+// "thank you" mode -- found the hero still showing a countdown frozen at
+// 00:00:00:00 and "Register Now" for an event that had already happened,
+// since nothing here was ever conditioned on the conference being over.
+const CONFERENCE_END_DATE = new Date("2026-11-25T23:59:59+01:00").getTime()
 const EARLY_DEADLINE = new Date("2026-08-30T22:59:59+00:00").getTime()
 // Matches conferences.late_submission_deadline -- the hard deadline, after
 // which abstract submission closes entirely. Once EARLY_DEADLINE has passed
@@ -70,6 +75,15 @@ const TICKER_ITEMS = [
   "💳 Late Registration is now open",
   "🌐 Hybrid Conference: attend in person in Abuja or join online",
   "🇳🇬 Maiden American Society for Microbiology Nigeria Conference · 22–25 November 2026, Abuja",
+]
+
+// Shown once CONFERENCE_END_DATE has passed, in place of TICKER_ITEMS above.
+const TICKER_ITEMS_POST_EVENT = [
+  "🙏 Thank you for making ASM Nigeria 2026 a success",
+  "🎓 Download your Certificate of Participation, Presentation, Workshop or Volunteer Service",
+  "🧾 Download your official payment receipt",
+  "📝 Share your feedback: it takes 2 minutes and shapes next year's conference",
+  "🇳🇬 First ASM Nigeria Conference · 22–25 November 2026, Abuja",
 ]
 
 const WHY_CARDS = [
@@ -518,6 +532,11 @@ export function LandingPage() {
   const [finalDaysLeft, setFinalDaysLeft] = useState<number | null>(null)
   const [bannerDismissed, setBannerDismissed] = useState(false)
   const [finalBannerDismissed, setFinalBannerDismissed] = useState(false)
+  // Starts true server-side (CONFERENCE_END_DATE has already passed as of
+  // this file's current content), so SSR and first client render agree --
+  // the opposite of PENDING_COUNTDOWN's reasoning just below, where the
+  // pre-event default had to be a neutral placeholder instead.
+  const [conferenceOver, setConferenceOver] = useState(() => Date.now() > CONFERENCE_END_DATE)
 
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -600,6 +619,7 @@ export function LandingPage() {
       setFinalExpired(finalRemaining <= 0)
       setFinalDaysLeft(Math.max(0, Math.ceil(finalRemaining / 86400000)))
       setRegistrationClosed(now > REGISTRATION_CUTOFF)
+      setConferenceOver(now > CONFERENCE_END_DATE)
     }
     tick()
     const id = setInterval(tick, 1000)
@@ -725,7 +745,35 @@ export function LandingPage() {
   // #hero itself be sized to fit a single mobile screen, with this card as
   // the natural next thing scrolled to rather than crammed above the fold.
   // Defined once here so the two render sites can never drift apart.
-  const heroCountdownCard = (
+  const heroCountdownCard = conferenceOver ? (
+    <>
+      <div className="hero-card" role="complementary" aria-label="Post-conference resources">
+        <div className="hero-card-header">
+          <span className="hch-icon" aria-hidden="true">🙏</span>
+          <div>
+            <div className="hch-title">Thank You</div>
+            <div className="hch-sub">22–25 November 2026 · Abuja, Nigeria</div>
+          </div>
+        </div>
+        <div className="hero-card-body">
+          <p className="hero-card-thanks">
+            Thank you for being part of the maiden ASM Nigeria Conference 2026. Here&apos;s what you can do next:
+          </p>
+          <div className="hero-card-divider" />
+          <Link href="/certificate" className="hero-card-link">
+            <span>🎓 Download your certificate</span><span aria-hidden="true">→</span>
+          </Link>
+          <Link href="/feedback" className="hero-card-link">
+            <span>📝 Share your feedback</span><span aria-hidden="true">→</span>
+          </Link>
+          <Link href="/receipt" className="hero-card-link">
+            <span>🧾 Download your payment receipt</span><span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </div>
+      <div className="hero-powered-by hero-powered-by-right">Powered by the ASM Country Ambassador to Nigeria Project Fund</div>
+    </>
+  ) : (
     <>
       <div className="hero-card" role="complementary" aria-label="Conference countdown">
         <div className="hero-card-header">
@@ -832,12 +880,12 @@ export function LandingPage() {
         {/* ═══ ANNOUNCEMENT TICKER ═══ */}
         <div className="ticker" role="region" aria-label="Conference announcements">
           <div className="ticker-track" aria-hidden="true">
-            {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
+            {[...(conferenceOver ? TICKER_ITEMS_POST_EVENT : TICKER_ITEMS), ...(conferenceOver ? TICKER_ITEMS_POST_EVENT : TICKER_ITEMS)].map((item, i) => (
               <span className="ticker-item" key={i}>{item}</span>
             ))}
           </div>
           <ul className="sr-only">
-            {TICKER_ITEMS.map((item) => (
+            {(conferenceOver ? TICKER_ITEMS_POST_EVENT : TICKER_ITEMS).map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
@@ -907,27 +955,48 @@ export function LandingPage() {
                   <span className="hmr-loc-short"><strong>National Open University of Nigeria</strong>, Abuja</span>
                 </div>
               </div>
-              <div className="hero-actions hero-actions-primary">
-                <a href="#registration" className="btn btn-primary btn-lg">
-                  <span className="btn-text-full">🎟️ Register Now</span>
-                  <span className="btn-text-short">🎟️ Register</span>
-                </a>
-                <Link href="/register" className="btn btn-secondary btn-lg">
-                  <span className="btn-text-full">📄 Submit Abstract</span>
-                  <span className="btn-text-short">📄 Submit</span>
-                </Link>
-              </div>
+              {conferenceOver ? (
+                <div className="hero-actions hero-actions-primary">
+                  <Link href="/certificate" className="btn btn-primary btn-lg">
+                    <span className="btn-text-full">🎓 Download Certificate</span>
+                    <span className="btn-text-short">🎓 Certificate</span>
+                  </Link>
+                  <Link href="/feedback" className="btn btn-secondary btn-lg">
+                    <span className="btn-text-full">📝 Share Feedback</span>
+                    <span className="btn-text-short">📝 Feedback</span>
+                  </Link>
+                </div>
+              ) : (
+                <div className="hero-actions hero-actions-primary">
+                  <a href="#registration" className="btn btn-primary btn-lg">
+                    <span className="btn-text-full">🎟️ Register Now</span>
+                    <span className="btn-text-short">🎟️ Register</span>
+                  </a>
+                  <Link href="/register" className="btn btn-secondary btn-lg">
+                    <span className="btn-text-full">📄 Submit Abstract</span>
+                    <span className="btn-text-short">📄 Submit</span>
+                  </Link>
+                </div>
+              )}
               {/* Mobile only -- a slim countdown bar flush with the button
                   row above it, so the live countdown is visible on first
                   look without needing the full "Conference Countdown" card
                   (hero-card-mobile-wrap below is hidden on mobile now that
-                  this covers the same need more compactly). */}
-              <div className="hero-countdown-strip" aria-live="polite" aria-label="Time until the conference">
-                <span aria-hidden="true">⏱️</span>
-                <strong>
-                  {confCountdown.d} Days {confCountdown.h} Hours {confCountdown.m} Minutes {confCountdown.s} Seconds
-                </strong>
-                <span>until Abuja 2026</span>
+                  this covers the same need more compactly). Swaps to a thank-
+                  you line once the conference is over, same reasoning as
+                  heroCountdownCard above. */}
+              <div className="hero-countdown-strip" aria-live="polite" aria-label={conferenceOver ? "Thank you" : "Time until the conference"}>
+                <span aria-hidden="true">{conferenceOver ? "🙏" : "⏱️"}</span>
+                {conferenceOver ? (
+                  <strong>Thank you for being part of ASM Nigeria 2026</strong>
+                ) : (
+                  <>
+                    <strong>
+                      {confCountdown.d} Days {confCountdown.h} Hours {confCountdown.m} Minutes {confCountdown.s} Seconds
+                    </strong>
+                    <span>until Abuja 2026</span>
+                  </>
+                )}
               </div>
               {/* Mobile only -- the Travel Grant block (its own full section
                   further down on desktop, see #travel-grant) shifted into

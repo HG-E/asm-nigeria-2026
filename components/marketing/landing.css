@@ -884,6 +884,30 @@
   font-weight: 700;
   color: var(--gold);
 }
+.asm-landing .hero-card-thanks {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0 0 16px;
+}
+.asm-landing .hero-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.asm-landing .hero-card-link:last-child {
+  border-bottom: none;
+}
+.asm-landing .hero-card-link:hover {
+  color: var(--gold);
+}
 
 /* ════ STATS BAR ════ */
 .asm-landing #stats {

@@ -51,6 +51,13 @@ function IconMenu() {
   )
 }
 
+// This header renders on every page (not just the homepage, which computes
+// its own live countdown separately), so it needs its own simple check --
+// no live countdown needed here, just whether to still be inviting people
+// to register for an event that's already happened. Static, not reactive
+// state: this never needs to flip back once true.
+const CONFERENCE_OVER = Date.now() > new Date("2026-11-25T23:59:59+01:00").getTime()
+
 // Every in-page-section link is written as "/#section" rather than bare
 // "#section" so this header works identically whether it's rendered on the
 // homepage itself (a same-document hash jump, same as "#section" would be)
@@ -84,7 +91,9 @@ const DESKTOP_NAV_LINKS = NAV_LINKS.filter((link) =>
 const TAB_ITEMS = [
   { href: "/", label: "Home", Icon: IconHome, accent: false, match: (p: string) => p === "/" },
   { href: "/register", label: "Submit", Icon: IconDoc, accent: false, match: (p: string) => p === "/register" },
-  { href: "/#registration", label: "Register", Icon: IconTicket, accent: true, match: () => false },
+  CONFERENCE_OVER
+    ? { href: "/feedback", label: "Feedback", Icon: IconTicket, accent: true, match: () => false }
+    : { href: "/#registration", label: "Register", Icon: IconTicket, accent: true, match: () => false },
   { href: "/speakers", label: "Speakers", Icon: IconSpeakers, accent: false, match: (p: string) => p.startsWith("/speakers") },
 ] as const
 
@@ -137,9 +146,15 @@ export function SiteHeader() {
                 </Link>
               )
             )}
-            <Link href="/#registration" className="nav-cta" role="listitem">
-              Register Now
-            </Link>
+            {CONFERENCE_OVER ? (
+              <Link href="/feedback" className="nav-cta" role="listitem">
+                Share Feedback
+              </Link>
+            ) : (
+              <Link href="/#registration" className="nav-cta" role="listitem">
+                Register Now
+              </Link>
+            )}
           </div>
           <button
             className="hamburger"
