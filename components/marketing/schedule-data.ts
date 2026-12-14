@@ -338,7 +338,7 @@ export const ORAL_SCHEDULE: ScheduleEntry[] = [
   { day: "Wednesday, 25 November 2026", time: "11:34–11:42", abstractNumber: "ASM-ABJ-2026-FLL-033", presenter: "Prof Nwadiuto Esiobu" },
   { day: "Wednesday, 25 November 2026", time: "11:42–11:50", abstractNumber: "ASM-ABJ-2026-BNM-003", presenter: "Nnenna Osuji-Kalu" },
   { day: "Wednesday, 25 November 2026", time: "10:30–10:38", abstractNumber: "ASM-ABJ-2026-IBA-062", presenter: "sarah umeh" },
-  { day: "Wednesday, 25 November 2026", time: "10:38–10:46", abstractNumber: "ASM-ABJ-2026-IBA-067", presenter: "Joshua Othuke Orogu" },
+  { day: "Wednesday, 25 November 2026", time: "10:38–10:46", abstractNumber: "ASM-ABJ-2026-IBA-067", presenter: "Odiri Ukolobi" },
   { day: "Wednesday, 25 November 2026", time: "10:46–10:54", abstractNumber: "ASM-ABJ-2026-FLL-006", presenter: "Josephine Madu" },
   { day: "Wednesday, 25 November 2026", time: "10:54–11:02", abstractNumber: "ASM-ABJ-2026-AMR-182", presenter: "Enobong Fajobi" },
   { day: "Wednesday, 25 November 2026", time: "11:02–11:10", abstractNumber: "ASM-ABJ-2026-AMR-181", presenter: "Adijat Olabisi Atayese" },
