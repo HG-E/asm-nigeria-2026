@@ -62,16 +62,24 @@ export async function submitRegistrationAction(formData: FormData): Promise<Regi
     attendanceMode: formData.get("attendanceMode"),
     includeWorkshop: formData.get("includeWorkshop") === "true",
     subcommittee: formData.get("subcommittee") || undefined,
-    company: formData.get("company"),
+    hpTrap: formData.get("hpTrap"),
   })
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Please check the form and try again." }
   }
 
-  // Honeypot tripped -- pretend success, no DB/storage work.
-  if (parsed.data.company) {
-    return { success: true, referenceNumber: "REG-0000" }
+  // Honeypot tripped -- no DB/storage work. This used to pretend success
+  // ("REG-0000"), but a real registrant whose browser autofilled the hidden
+  // field was told they were registered when nothing had been saved, and
+  // never got an email. An honest error costs a bot nothing and lets a real
+  // person reach the Admin instead of waiting on a registration that does
+  // not exist.
+  if (parsed.data.hpTrap) {
+    console.warn("[submitRegistrationAction] honeypot field was filled; submission not saved")
+    return {
+      error: `We could not save your registration. Please refresh the page and try again, or contact the Admin at asmnigeriaonehealth@gmail.com so we can register you.`,
+    }
   }
 
   // Committee members register for free (no payment, so no receipt to

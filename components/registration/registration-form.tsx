@@ -106,7 +106,7 @@ export function RegistrationForm({
       participantCategory: undefined,
       attendanceMode: undefined,
       includeWorkshop: false,
-      company: "",
+      hpTrap: "",
     },
   })
 
@@ -159,7 +159,7 @@ export function RegistrationForm({
     if (subcommitteeValue) formData.set("subcommittee", subcommitteeValue)
     if (isCommitteeLink) formData.set("committeeToken", committeeToken)
     if (isVolunteerLink) formData.set("volunteerToken", volunteerToken ?? "")
-    formData.set("company", values.company ?? "")
+    formData.set("hpTrap", values.hpTrap ?? "")
     if (receiptFile) formData.set("receipt", receiptFile)
     formData.set("photo", photoFile!)
     if (certificateFile) formData.set("certificate", certificateFile)
@@ -486,12 +486,12 @@ export function RegistrationForm({
         {/* Honeypot -- hidden from real visitors */}
         <FormField
           control={form.control}
-          name="company"
+          name="hpTrap"
           render={({ field }) => (
-            <FormItem className="absolute -left-[9999px] h-px w-px overflow-hidden">
-              <FormLabel>Company</FormLabel>
+            <FormItem className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+              <FormLabel>Leave this field empty</FormLabel>
               <FormControl>
-                <Input tabIndex={-1} autoComplete="off" {...field} />
+                <Input tabIndex={-1} autoComplete="nope" {...field} />
               </FormControl>
             </FormItem>
           )}

@@ -25,6 +25,11 @@ export const registrationSchema = z.object({
   // "Other / not listed" entry into this single field before submitting.
   subcommittee: z.string().trim().optional(),
   // Honeypot -- see contact form's schema for why this stays unconstrained.
-  company: z.string().optional(),
+  // Deliberately NOT named "company": browsers and phone autofill fill any
+  // field that looks like Company/Organization, even a hidden one, and a
+  // real registrant whose autofill reached it was silently shown a fake
+  // success (REG-0000) with nothing saved. This name matches nothing a
+  // browser knows how to autofill.
+  hpTrap: z.string().optional(),
 })
 export type RegistrationInput = z.infer<typeof registrationSchema>
