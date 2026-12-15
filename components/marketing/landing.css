@@ -890,65 +890,6 @@
   color: rgba(255, 255, 255, 0.78);
   margin: 0 0 16px;
 }
-/* Post-conference "faces" strip: two rows of portraits sliding in opposite
-   directions. Each track holds its row's list twice, so animating by -50%
-   (or +50% back to 0 for the reverse row) loops with no visible jump. */
-.asm-landing .faces {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0 -28px 20px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-.asm-landing .faces-row {
-  overflow: hidden;
-}
-.asm-landing .faces-track {
-  display: flex;
-  gap: 12px;
-  width: max-content;
-}
-.asm-landing .faces-left .faces-track {
-  animation: faces-slide-left 40s linear infinite;
-}
-.asm-landing .faces-right .faces-track {
-  animation: faces-slide-right 46s linear infinite;
-}
-.asm-landing .faces:hover .faces-track {
-  animation-play-state: paused;
-}
-.asm-landing .face {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid var(--gold);
-  background: rgba(255, 255, 255, 0.12);
-}
-.asm-landing .face img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-}
-@keyframes faces-slide-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-50% - 6px)); }
-}
-@keyframes faces-slide-right {
-  from { transform: translateX(calc(-50% - 6px)); }
-  to { transform: translateX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .asm-landing .faces-track {
-    animation: none !important;
-  }
-}
-
 .asm-landing .hero-card-link {
   display: flex;
   align-items: center;
