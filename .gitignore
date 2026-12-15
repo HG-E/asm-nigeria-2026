@@ -46,3 +46,6 @@ scripts/.smoke-screenshots/
 
 # supabase CLI local cache
 supabase/.temp/
+
+# one-off local scratch scripts and their data (may contain participant emails)
+/scripts/scratch-*
