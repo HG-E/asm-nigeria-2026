@@ -31,10 +31,14 @@ export async function submitContactMessageAction(input: ContactMessageInput): Pr
     return { error: parsed.error.issues[0]?.message ?? "Please check the form and try again." }
   }
 
-  // Honeypot tripped -- pretend success so the bot doesn't learn anything,
-  // and skip the DB round trip entirely.
-  if (parsed.data.company) {
-    return { success: true }
+  // Honeypot tripped. Never fake success: if autofill filled it for a real
+  // visitor they would believe their message was sent when it was not.
+  if (parsed.data.hpTrap) {
+    console.warn("[contact] honeypot tripped, message rejected")
+    return {
+      error:
+        "We could not send your message. Please refresh the page and try again, or email us directly at asmnigeriaonehealth@gmail.com.",
+    }
   }
 
   const { name, email, message } = parsed.data

@@ -10,6 +10,7 @@ export const contactMessageSchema = z.object({
   // value reaches the action's own check below, instead of surfacing a
   // validation error that would tip off the bot (or just confuse a real
   // visitor whose autofill reached the hidden field).
-  company: z.string().optional(),
+  // Named "hpTrap" (not "company") so browser/phone autofill never fills it.
+  hpTrap: z.string().optional(),
 })
 export type ContactMessageInput = z.infer<typeof contactMessageSchema>

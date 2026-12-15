@@ -512,8 +512,8 @@ const SECRETARIAT = [
   { initials: "OS", name: "Omada Stephen", role: "Secretary, Local Organising Committee", tel: "+2348060777570", phone: "0806 077 7570" },
 ]
 
-type ContactFormState = { name: string; email: string; subject: string; message: string; company: string }
-const EMPTY_CONTACT_FORM: ContactFormState = { name: "", email: "", subject: "General Enquiry", message: "", company: "" }
+type ContactFormState = { name: string; email: string; subject: string; message: string; hpTrap: string }
+const EMPTY_CONTACT_FORM: ContactFormState = { name: "", email: "", subject: "General Enquiry", message: "", hpTrap: "" }
 
 export function LandingPage() {
   const [showBackToTop, setShowBackToTop] = useState(false)
@@ -2155,9 +2155,9 @@ export function LandingPage() {
             </div>
             {/* Honeypot -- hidden from real visitors, left blank; bots that fill every field trip it. */}
             <div className="honeypot-field" aria-hidden="true">
-              <label htmlFor="c-company">Company</label>
-              <input id="c-company" type="text" tabIndex={-1} autoComplete="off"
-                value={contactForm.company} onChange={(e) => setContactForm((f) => ({ ...f, company: e.target.value }))} />
+              <label htmlFor="c-hptrap">Leave this field empty</label>
+              <input id="c-hptrap" name="hpTrap" type="text" tabIndex={-1} autoComplete="nope"
+                value={contactForm.hpTrap} onChange={(e) => setContactForm((f) => ({ ...f, hpTrap: e.target.value }))} />
             </div>
             <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={contactStatus === "pending"}>
               {contactStatus === "pending" ? "Sending…" : "📤 Send Message"}
