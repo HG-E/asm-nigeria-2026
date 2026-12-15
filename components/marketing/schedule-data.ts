@@ -411,7 +411,7 @@ export const POSTER_SCHEDULE: ScheduleEntry[] = [
   { day: "Tuesday, 24 November 2026", time: "15:19–15:22", abstractNumber: "ASM-ABJ-2026-AMR-089", presenter: "Suwaiba Murtala" },
   { day: "Tuesday, 24 November 2026", time: "15:10–15:13", abstractNumber: "ASM-ABJ-2026-AMR-007", presenter: "Uchechukwu Okekeaji" },
   { day: "Tuesday, 24 November 2026", time: "15:13–15:16", abstractNumber: "ASM-ABJ-2026-AMR-126", presenter: "Suwaiba Rufai Mohammed" },
-  { day: "Tuesday, 24 November 2026", time: "15:16–15:19", abstractNumber: "ASM-ABJ-2026-FLL-032", presenter: "Sameera Abdullahi" },
+  { day: "Tuesday, 24 November 2026", time: "15:16–15:19", abstractNumber: "ASM-ABJ-2026-FLL-032", presenter: "Fatima Mukhtar Mairami" },
   { day: "Tuesday, 24 November 2026", time: "15:19–15:22", abstractNumber: "ASM-ABJ-2026-AMR-117", presenter: "Augustina IMONI" },
   { day: "Tuesday, 24 November 2026", time: "15:10–15:13", abstractNumber: "ASM-ABJ-2026-AMR-039", presenter: "Chidiebere Gloria Nnennaya" },
   { day: "Tuesday, 24 November 2026", time: "15:13–15:16", abstractNumber: "ASM-ABJ-2026-AMR-143", presenter: "Ezinwanne Okorie" },
