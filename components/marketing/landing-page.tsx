@@ -757,8 +757,44 @@ export function LandingPage() {
         </div>
         <div className="hero-card-body">
           <p className="hero-card-thanks">
-            Thank you for being part of the maiden ASM Nigeria Conference 2026. Here&apos;s what you can do next:
+            Thank you for being part of the maiden ASM Nigeria Conference 2026. The people below made it
+            happen. Here&apos;s what you can do next:
           </p>
+          {/* Two rows of speaker portraits drifting in opposite directions.
+              Each row's list is rendered twice so the loop wraps with no gap;
+              the second copy is hidden from assistive tech. Decorative, so
+              the group itself is aria-hidden-free but not focusable. */}
+          <div className="faces" role="group" aria-label="Speakers of ASM Nigeria 2026">
+            {[0, 1].map((row) => {
+              const people = SPEAKERS.filter((_, i) => i % 2 === row)
+              return (
+                <div key={row} className={`faces-row ${row === 0 ? "faces-left" : "faces-right"}`}>
+                  <div className="faces-track">
+                    {[0, 1].map((copy) =>
+                      people.map((sp) => (
+                        <span
+                          key={`${copy}-${sp.name}`}
+                          className="face"
+                          aria-hidden={copy === 1 ? true : undefined}
+                          title={sp.name}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={sp.image}
+                            alt={copy === 0 ? sp.name : ""}
+                            width={56}
+                            height={56}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </span>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
           <div className="hero-card-divider" />
           <Link href="/certificate" className="hero-card-link">
             <span>🎓 Download your certificate</span><span aria-hidden="true">→</span>
