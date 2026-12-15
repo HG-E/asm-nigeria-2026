@@ -33,9 +33,14 @@ export async function submitFeedbackAction(input: FeedbackInput): Promise<Feedba
   }
   const data = parsed.data
 
-  // Honeypot tripped -- pretend success, no DB work.
-  if (data.company) {
-    redirect("/feedback?submitted=1")
+  // Honeypot tripped. Never fake success: a real visitor whose autofill
+  // reached the hidden field would think their feedback was saved.
+  if (data.hpTrap) {
+    console.warn("[feedback] honeypot tripped, submission rejected")
+    return {
+      error:
+        "We could not save your feedback. Please refresh the page and try again, or email asmnigeriaonehealth@gmail.com.",
+    }
   }
 
   const conference = await getActiveConference()

@@ -71,9 +71,9 @@ export const feedbackSchema = z.object({
   membershipIntent: z.enum(MEMBERSHIP_INTENT_OPTIONS, { message: "Please select an option." }),
   didWell: z.string().trim().max(2000).optional().or(z.literal("")),
   improvementSuggestion: z.string().trim().max(2000).optional().or(z.literal("")),
-  // Honeypot -- hidden from real visitors via CSS, same pattern as
-  // registrationSchema's `company` field. Never shown an error if filled;
-  // the action just quietly pretends success without writing anything.
-  company: z.string().optional(),
+  // Honeypot -- hidden from real visitors via CSS. Named "hpTrap" (not
+  // "company") so browser/phone autofill never fills it. Never a validation
+  // error; the action rejects with an honest message if it is filled.
+  hpTrap: z.string().optional(),
 })
 export type FeedbackInput = z.infer<typeof feedbackSchema>

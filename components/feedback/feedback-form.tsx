@@ -127,6 +127,58 @@ function RatingScale({
   )
 }
 
+// The 0-10 recommend question is the one rating scale too wide to fit as
+// discrete buttons on a phone (11 of them), which meant relying on a
+// horizontal scroll a visitor might not notice at all -- not "without
+// stress" on mobile by any definition. A native range slider needs no
+// scrolling at any width, has a single large thumb that's easy to drag with
+// a thumb (the body part), and gets keyboard arrow-key support for free.
+function NpsSlider({
+  value,
+  onChange,
+  minLabel,
+  maxLabel,
+}: {
+  value: number | undefined
+  onChange: (n: number) => void
+  minLabel: string
+  maxLabel: string
+}) {
+  const current = value ?? 5
+  return (
+    <div className="rounded-lg bg-[#f7f9fc] px-4 py-4">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-xs font-medium text-[#5b6472]">{minLabel}</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#003087] text-sm font-bold text-white">
+          {current}
+        </span>
+        <span className="text-xs font-medium text-[#5b6472]">{maxLabel}</span>
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={10}
+        step={1}
+        value={current}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label={`${minLabel} to ${maxLabel}, currently ${current}`}
+        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[#003087]/15 accent-[#003087]"
+        style={{
+          // Visually fills the track up to the current value, so the
+          // slider shows progress at a glance instead of a plain flat bar
+          // with a floating thumb.
+          background: `linear-gradient(to right, #003087 ${current * 10}%, rgba(0,48,135,0.15) ${current * 10}%)`,
+        }}
+      />
+      <div className="mt-1 flex justify-between text-[10px] text-[#5b6472]">
+        {Array.from({ length: 11 }, (_, i) => (
+          <span key={i}>{i}</span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function FieldSelect<T extends FieldValues>({
   control,
   name,
@@ -172,7 +224,7 @@ export function FeedbackForm() {
 
   const form = useForm<FeedbackInput>({
     resolver: zodResolver(feedbackSchema),
-    defaultValues: { valuableAspects: [], didWell: "", improvementSuggestion: "", company: "" },
+    defaultValues: { valuableAspects: [], didWell: "", improvementSuggestion: "", hpTrap: "" },
   })
 
   async function onSubmit(values: FeedbackInput) {
@@ -309,14 +361,7 @@ export function FeedbackForm() {
                   professional networks?
                 </FormLabel>
                 <FormControl>
-                  <RatingScale
-                    min={0}
-                    max={10}
-                    value={field.value}
-                    onChange={field.onChange}
-                    minLabel="Not at all likely"
-                    maxLabel="Extremely likely"
-                  />
+                  <NpsSlider value={field.value} onChange={field.onChange} minLabel="Not at all likely" maxLabel="Extremely likely" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -364,12 +409,12 @@ export function FeedbackForm() {
         {/* Honeypot -- hidden from real visitors */}
         <FormField
           control={form.control}
-          name="company"
+          name="hpTrap"
           render={({ field }) => (
-            <FormItem className="absolute -left-[9999px] h-px w-px overflow-hidden">
-              <FormLabel>Company</FormLabel>
+            <FormItem className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+              <FormLabel>Leave this field empty</FormLabel>
               <FormControl>
-                <Input tabIndex={-1} autoComplete="off" {...field} />
+                <Input tabIndex={-1} autoComplete="nope" {...field} />
               </FormControl>
             </FormItem>
           )}
