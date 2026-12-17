@@ -244,7 +244,10 @@ async function handlePresentation(
 export async function POST(request: NextRequest) {
   const formData = await request.formData()
   const type = String(formData.get("type") ?? "participation")
-  const referenceNumber = String(formData.get("referenceNumber") ?? "").trim()
+  // Participants often type the reference with stray spaces or lowercase
+  // ("ASM-ABJ-2026- AMR-068"); the lookups are exact-match, so normalise here.
+  // Every real reference number is uppercase with no spaces.
+  const referenceNumber = String(formData.get("referenceNumber") ?? "").replace(/\s+/g, "").toUpperCase()
   const email = String(formData.get("email") ?? "").trim()
 
   if (!referenceNumber || !email) {
